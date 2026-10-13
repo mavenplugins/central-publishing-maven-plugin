@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Copyright (c) 2022-present Sonatype, Inc. All rights reserved.
-    "Sonatype" is a trademark of Sonatype, Inc.
+    Copyright (c) 2022-present Sonatype, Inc.
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
 
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -11,7 +22,7 @@
 
   <groupId>org.sonatype.central</groupId>
   <artifactId>central-publishing-maven-plugin</artifactId>
-  <version>0.11.0</version>
+  <version>0.12.0-SNAPSHOT</version>
   <packaging>maven-plugin</packaging>
 
   <name>Central Publishing Maven Plugin</name>
@@ -29,21 +40,41 @@
   </licenses>
 
   <scm>
-    <url>https://github.com/sonatype/central-publishing-maven-plugin</url>
+    <connection>scm:git:https://github.com/sonatype-nexus-community/central-publishing-maven-plugin.git</connection>
+    <developerConnection>scm:git:git@github.com:sonatype-nexus-community/central-publishing-maven-plugin.git</developerConnection>
+    <url>https://github.com/sonatype-nexus-community/central-publishing-maven-plugin</url>
   </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/sonatype-nexus-community/central-publishing-maven-plugin/issues</url>
+  </issueManagement>
 
   <url>https://central.sonatype.org</url>
 
-  <parent>
-    <groupId>org.sonatype.buildsupport</groupId>
-    <artifactId>buildsupport</artifactId>
-    <version>55</version>
-  </parent>
+  <organization>
+    <name>Sonatype, Inc.</name>
+    <url>https://www.sonatype.com</url>
+  </organization>
+
+  <developers>
+    <developer>
+      <name>Sonatype, Inc.</name>
+      <organization>Sonatype, Inc.</organization>
+    </developer>
+  </developers>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>8</maven.compiler.source>
     <maven.compiler.target>8</maven.compiler.target>
+    <maven.version.range>[3.9.0,)</maven.version.range>
+    <!--
+      NOTE: `central-publishing-bootstrap.version` (used by the `publish` profile) is deliberately NOT defined
+      here. It must be passed on the command line, for example -Dcentral-publishing-bootstrap.version=0.11.0.
+      Defined in the POM, it looks like a reference to this project's own artifact, and the
+      maven-release-plugin refuses to prepare a release ("requires a different version").
+    -->
   </properties>
 
   <dependencies>
@@ -156,6 +187,111 @@
   <build>
     <pluginManagement>
       <plugins>
+        <!-- Lifecycle plugin versions -->
+        <plugin>
+          <groupId>com.mycila</groupId>
+          <artifactId>license-maven-plugin</artifactId>
+          <!-- Newest release that runs on Java 8; 5.x requires Java 11 -->
+          <version>4.6</version>
+          <configuration>
+            <!-- The plugin's default excludes skip everything under .github/, which would hide the workflows -->
+            <useDefaultExcludes>false</useDefaultExcludes>
+            <licenseSets>
+              <licenseSet>
+                <header>header.txt</header>
+                <includes>
+                  <include>pom.xml</include>
+                  <include>src/**/*.java</include>
+                  <include>src/**/*.xml</include>
+                  <include>src/**/*.bsh</include>
+                  <include>.github/workflows/*.yaml</include>
+                </includes>
+                <excludes>
+                  <!-- Maven wrapper files carry their own Apache Software Foundation headers -->
+                  <exclude>mvnw</exclude>
+                  <exclude>mvnw.cmd</exclude>
+                  <exclude>.mvn/**</exclude>
+                  <exclude>target/**</exclude>
+                </excludes>
+              </licenseSet>
+            </licenseSets>
+            <mapping>
+              <bsh>SLASHSTAR_STYLE</bsh>
+              <yaml>SCRIPT_STYLE</yaml>
+            </mapping>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.4.0</version>
+          <configuration>
+            <forkCount>1</forkCount>
+            <reuseForks>true</reuseForks>
+            <redirectTestOutputToFile>true</redirectTestOutputToFile>
+            <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+            <systemPropertyVariables>
+              <java.awt.headless>true</java.awt.headless>
+            </systemPropertyVariables>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+          <configuration>
+            <archive>
+              <manifest>
+                <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+              </manifest>
+            </archive>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.1.3</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.3</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-enforcer-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-release-plugin</artifactId>
+          <version>3.3.1</version>
+          <configuration>
+            <!-- Build and test in the workspace; the deploy step publishes to Central via the `publish` profile -->
+            <releaseProfiles>publish,release</releaseProfiles>
+            <goals>deploy</goals>
+            <localCheckout>true</localCheckout>
+            <pushChanges>false</pushChanges>
+            <mavenExecutorId>forked-path</mavenExecutorId>
+            <useReleaseProfile>false</useReleaseProfile>
+          </configuration>
+        </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-invoker-plugin</artifactId>
@@ -224,7 +360,7 @@
         <plugin>
           <groupId>io.fabric8</groupId>
           <artifactId>docker-maven-plugin</artifactId>
-          <version>0.43.0</version>
+          <version>0.48.1</version>
           <configuration>
             <logDate>ISO8601</logDate>
             <verbose>false</verbose>
@@ -295,14 +431,39 @@
       </plugins>
     </pluginManagement>
     <plugins>
+      <!-- Fails the build if a source file is missing the Apache license header. To fix, run: mvn license:format -->
       <plugin>
-        <groupId>com.sonatype.clm</groupId>
-        <artifactId>clm-maven-plugin</artifactId>
+        <groupId>com.mycila</groupId>
+        <artifactId>license-maven-plugin</artifactId>
         <executions>
           <execution>
+            <id>check-license-headers</id>
+            <phase>validate</phase>
             <goals>
-              <goal>index</goal>
+              <goal>check</goal>
             </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-build-requirements</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireMavenVersion>
+                  <version>${maven.version.range}</version>
+                </requireMavenVersion>
+                <requireNoRepositories>
+                  <message>Best Practice: never define repositories in pom.xml - use a repository manager instead</message>
+                </requireNoRepositories>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -342,7 +503,7 @@
           <!-- don't forget that plugin ordering is very important
                - get free port # (build-helper-maven-plugin)
                - startup mockserver docker container (docker-maven-plugin)
-               - execute the java class to configure mockserver (exec-maven-pluign)
+               - execute the java class to configure mockserver (exec-maven-plugin)
                - and finally run the ITs (maven-invoker-plugin) -->
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
@@ -377,7 +538,7 @@
           <!-- don't forget that plugin ordering is very important
                - get free port # (build-helper-maven-plugin)
                - startup mockserver docker container (docker-maven-plugin)
-               - execute the java class to configure mockserver (exec-maven-pluign)
+               - execute the java class to configure mockserver (exec-maven-plugin)
                - and finally run the ITs (maven-invoker-plugin) -->
           <plugin>
             <groupId>io.fabric8</groupId>
@@ -421,20 +582,14 @@
       <id>publish</id>
       <build>
         <plugins>
-          <!-- included to disable inherited nexus-staging-maven-plugin execution -->
-          <plugin>
-            <groupId>org.sonatype.plugins</groupId>
-            <artifactId>nexus-staging-maven-plugin</artifactId>
-            <version>1.6.13</version>
-            <extensions>true</extensions>
-            <configuration>
-              <skipNexusStagingDeployMojo>true</skipNexusStagingDeployMojo>
-            </configuration>
-          </plugin>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-javadoc-plugin</artifactId>
             <version>3.5.0</version>
+            <configuration>
+              <!-- Do not let javadoc lint failures block the build; some existing javadoc has broken references -->
+              <doclint>none</doclint>
+            </configuration>
             <executions>
               <execution>
                 <id>attach-javadocs</id>
@@ -458,10 +613,14 @@
             </executions>
           </plugin>
           <plugin>
-            <!-- use our own just built version -->
+            <!--
+              Publish with the LAST RELEASED version of this plugin, not the one being built. The version
+              being released does not exist on Central yet, so it cannot be resolved when the release is
+              performed from a clean checkout of the tag. Update this after each release.
+            -->
             <groupId>org.sonatype.central</groupId>
             <artifactId>central-publishing-maven-plugin</artifactId>
-            <version>${project.version}</version>
+            <version>${central-publishing-bootstrap.version}</version>
             <executions>
               <execution>
                 <id>deploy-artifacts</id>
@@ -473,11 +632,34 @@
             </executions>
             <extensions>true</extensions>
             <configuration>
-              <publishingServerId>publisher</publishingServerId>
+              <publishingServerId>central</publishingServerId>
               <deploymentName>Central Publishing Maven Plugin - ${project.version}</deploymentName>
               <autoPublish>true</autoPublish>
-              <waitUtil>published</waitUtil>
+              <waitUntil>published</waitUntil>
             </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!-- Signs the artifacts. Central requires every artifact to be signed with GPG. Used by the release workflow. -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
           </plugin>
         </plugins>
       </build>

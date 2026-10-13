@@ -1,6 +1,17 @@
 /*
- * Copyright (c) 2022-present Sonatype, Inc. All rights reserved.
- * "Sonatype" is a trademark of Sonatype, Inc.
+ * Copyright (c) 2022-present Sonatype, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.sonatype.central.publisher.plugin.defer;
 
@@ -57,6 +68,11 @@ import static org.sonatype.central.publisher.plugin.Constants.LOCAL_STAGING_REPO
  * <p>
  * Highly inspired by the  <a href="https://github.com/sonatype/nexus-maven-plugins">nexus-maven-plugin</a>,
  * specifically the DeferredDeployStrategy and the AbstractDeployStrategy classes
+ * <p>
+ * Portions of this class are derived from the Nexus Maven Plugins project, Copyright (c) 2007-2015 Sonatype, Inc.,
+ * which is made available under the Eclipse Public License Version 1.0
+ * (<a href="http://www.eclipse.org/legal/epl-v10.html">http://www.eclipse.org/legal/epl-v10.html</a>). See the NOTICE
+ * file at the root of this repository.
  */
 @Component(role = ArtifactDeferrer.class)
 public class ArtifactDeferrerImpl
@@ -394,7 +410,7 @@ public class ArtifactDeferrerImpl
       final String artifactId)
   {
     GroupRepositoryMetadata groupMetadata = new GroupRepositoryMetadata(groupId);
-    // TODO: we "simulate" the name with artifactId, same what maven-plugin-plugin
+    // Note: we "simulate" the name with artifactId, same what maven-plugin-plugin
     // would do. Impact is minimal, as we don't know any tool that _uses_ the name
     // from Plugin entries. Once the "index file" is properly solved,
     // or, we are able to properly persist Artifact instances above
