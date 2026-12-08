@@ -2,7 +2,7 @@
  * Copyright (c) 2022-present Sonatype, Inc. All rights reserved.
  * "Sonatype" is a trademark of Sonatype, Inc.
  */
-package org.sonatype.central.publisher.plugin.deffer;
+package org.sonatype.central.publisher.plugin.defer;
 
 import java.io.File;
 import java.io.IOException;
