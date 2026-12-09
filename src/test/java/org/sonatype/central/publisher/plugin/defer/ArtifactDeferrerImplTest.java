@@ -27,6 +27,7 @@ import org.sonatype.central.publisher.plugin.model.ArtifactWithFile;
 import org.sonatype.central.publisher.plugin.model.DeferArtifactRequest;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.SystemUtils;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.deployer.ArtifactDeployer;
@@ -215,7 +216,10 @@ public class ArtifactDeferrerImplTest
     FileNotFoundException thrown =
         assertThrows(FileNotFoundException.class, () -> artifactDeferrer.deployUp(null, null, null));
 
-    assertThat(thrown.getMessage(), is(".index (No such file or directory)"));
+    final String msgExpected = SystemUtils.IS_OS_WINDOWS
+        ? ".index (The system cannot find the file specified)"
+        : ".index (No such file or directory)";
+    assertThat(thrown.getMessage(), is(msgExpected));
     verify(artifactDeployer, never()).deploy(any(), any(), any(), any());
   }
 

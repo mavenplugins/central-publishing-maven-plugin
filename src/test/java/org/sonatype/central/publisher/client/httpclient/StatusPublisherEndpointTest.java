@@ -15,6 +15,7 @@
  */
 package org.sonatype.central.publisher.client.httpclient;
 
+import org.sonatype.central.publisher.AbstractEndpointTest;
 import org.sonatype.central.publisher.client.httpclient.auth.AuthProvider;
 import org.sonatype.central.publisher.client.httpclient.auth.UserTokenAuthProvider;
 
@@ -26,6 +27,7 @@ import static org.junit.Assert.assertThrows;
 import static org.sonatype.central.publisher.client.PublisherConstants.DEFAULT_ORGANIZATION_ID;
 
 public class StatusPublisherEndpointTest
+    extends AbstractEndpointTest
 {
   @Test
   public void call_InvalidRequest() {

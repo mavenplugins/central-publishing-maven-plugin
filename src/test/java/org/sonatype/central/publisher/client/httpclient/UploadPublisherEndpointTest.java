@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.sonatype.central.publisher.AbstractEndpointTest;
 import org.sonatype.central.publisher.client.httpclient.auth.AuthProvider;
 import org.sonatype.central.publisher.client.httpclient.auth.UserTokenAuthProvider;
 
@@ -30,6 +31,7 @@ import static org.junit.Assert.assertTrue;
 import static org.sonatype.central.publisher.client.PublisherConstants.DEFAULT_ORGANIZATION_ID;
 
 public class UploadPublisherEndpointTest
+    extends AbstractEndpointTest
 {
   @Test
   public void call_InvalidRequest() throws IOException {
