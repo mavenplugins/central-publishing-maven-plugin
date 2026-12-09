@@ -16,6 +16,7 @@
 package org.sonatype.central.publisher.client;
 
 import org.sonatype.central.publisher.client.httpclient.ComponentPublishedEndpoint;
+import org.sonatype.central.publisher.client.httpclient.DeletePublisherEndpoint;
 import org.sonatype.central.publisher.client.httpclient.StatusPublisherEndpoint;
 import org.sonatype.central.publisher.client.httpclient.UploadPublisherEndpoint;
 import org.sonatype.central.publisher.client.httpclient.auth.AuthProvider;
@@ -52,6 +53,9 @@ public class PublisherClientImplTest
   private ComponentPublishedEndpoint componentPublishedEndpoint;
 
   @Mock
+  private DeletePublisherEndpoint deletePublisherEndpoint;
+
+  @Mock
   private AuthProviderFactory authProviderFactory;
 
   @Mock
@@ -63,7 +67,7 @@ public class PublisherClientImplTest
   public void setup() {
     mockAnnotations = openMocks(this);
     underTest = new PublisherClientImpl(uploadPublisherEndpoint, statusPublisherEndpoint, componentPublishedEndpoint,
-        authProviderFactory);
+        deletePublisherEndpoint, authProviderFactory);
     when(authProviderFactory.get(USERTOKEN, DEFAULT_ORGANIZATION_ID, "username", "namecode", "passcode")).thenReturn(
         new UserTokenAuthProvider(DEFAULT_ORGANIZATION_ID, "username", "namecode", "passcode"));
   }
