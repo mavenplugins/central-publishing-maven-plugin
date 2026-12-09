@@ -67,10 +67,11 @@ public class ArtifactUploaderImplTest
   }
 
   @Test
-  public void uploadTest_Success()  {
+  public void uploadTest_Success() {
     String expectedDeploymentId = "test-deployment-id";
 
-    when(publisherClient.upload("deployment-name", testBundle, PublishingType.USER_MANAGED)).thenReturn(expectedDeploymentId);
+    when(publisherClient.upload("deployment-name", testBundle, PublishingType.USER_MANAGED))
+        .thenReturn(expectedDeploymentId);
 
     UploadArtifactRequest uploadArtifactRequest =
         new UploadArtifactRequest("deployment-name", testBundle, PublishingType.USER_MANAGED);
@@ -83,7 +84,8 @@ public class ArtifactUploaderImplTest
   public void uploadWhenUserTokenAuth() {
     String expectedDeploymentId = "test-deployment-id";
 
-    when(publisherClient.upload("deployment-name", testBundle, PublishingType.USER_MANAGED)).thenReturn(expectedDeploymentId);
+    when(publisherClient.upload("deployment-name", testBundle, PublishingType.USER_MANAGED))
+        .thenReturn(expectedDeploymentId);
 
     UploadArtifactRequest uploadArtifactRequest =
         new UploadArtifactRequest("deployment-name", testBundle, PublishingType.USER_MANAGED);

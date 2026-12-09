@@ -58,7 +58,8 @@ public class MockserverConfiguration
       HTTP_USERTOKEN_AUTH_SCHEME + " dGVzdF91c2VyX3dpdGhvdXRfY2hlY2tzdW1zOnRlc3RfcGFzc3dvcmRfd2l0aG91dF9jaGVja3N1bXM=";
 
   private static final String PUBLISH_SINGLE_MODULE_WITH_REQUIRED_CHECKSUMS_IT_AUTH =
-      HTTP_USERTOKEN_AUTH_SCHEME + " dGVzdF91c2VyX3dpdGhfcmVxdWlyZWRfY2hlY2tzdW1zOnRlc3RfcGFzc3dvcmRfd2l0aF9yZXF1aXJlZF9jaGVja3N1bXM=";
+      HTTP_USERTOKEN_AUTH_SCHEME
+          + " dGVzdF91c2VyX3dpdGhfcmVxdWlyZWRfY2hlY2tzdW1zOnRlc3RfcGFzc3dvcmRfd2l0aF9yZXF1aXJlZF9jaGVja3N1bXM=";
 
   private static final String PUBLISH_POM_MODULE_IT_AUTH =
       HTTP_USERTOKEN_AUTH_SCHEME + " dGVzdF91c2VyX3BvbV9tb2R1bGU6dGVzdF9wYXNzd29yZF9wb21fbW9kdWxl";
@@ -71,9 +72,11 @@ public class MockserverConfiguration
 
   private static final String PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID = "a_deployment_id_wait_for_publish";
 
-  private static final String PUBLISH_SINGLE_MODULE_WITHOUT_CHECKSUMS_IT_DEPLOYMENT_ID = "a_deployment_id_without_checksums";
+  private static final String PUBLISH_SINGLE_MODULE_WITHOUT_CHECKSUMS_IT_DEPLOYMENT_ID =
+      "a_deployment_id_without_checksums";
 
-  private static final String PUBLISH_SINGLE_MODULE_WITH_REQUIRED_CHECKSUMS_IT_AUTH_IT_DEPLOYMENT_ID = "a_deployment_id_with_required_checksums";
+  private static final String PUBLISH_SINGLE_MODULE_WITH_REQUIRED_CHECKSUMS_IT_AUTH_IT_DEPLOYMENT_ID =
+      "a_deployment_id_with_required_checksums";
 
   private static final String COMPONENT_PUBLISHED_TRUE = "{\"published\":true}";
 
@@ -105,76 +108,93 @@ public class MockserverConfiguration
     try {
       MockServerClient mockServerClient = new MockServerClient(baseUrl, port);
       // for publish-single-module-it
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(UPLOAD_ENDPOINT_URL)
-              .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_IT_AUTH), once())
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_CREATED).withBody(PUBLISH_SINGLE_MODULE_IT_DEPLOYMENT_ID));
       // for publish-pom-module-no-local-repository-files-it
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(UPLOAD_ENDPOINT_URL)
-              .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_POM_MODULE_IT_AUTH), once())
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_POM_MODULE_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_CREATED).withBody(PUBLISH_POM_MODULE_IT_DEPLOYMENT_ID));
       // for publish-single-module-with-usertoken-it
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(UPLOAD_ENDPOINT_URL)
-              .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_USER_TOKEN_IT_AUTH), once())
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_USER_TOKEN_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_CREATED).withBody(PUBLISH_USER_TOKEN_IT_DEPLOYMENT_ID));
       // for publish-single-module-wait-for-publish-it
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(UPLOAD_ENDPOINT_URL)
-              .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once())
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_CREATED).withBody(PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID));
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(STATUS_ENDPOINT_URL)
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(STATUS_ENDPOINT_URL)
           .withQueryStringParameter(DEPLOYMENT_ID_QUERY_PARAM, PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID)
-          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once()).respond(
-          response().withStatusCode(HTTP_STATUS_OK)
-              .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(VALIDATED)), APPLICATION_JSON));
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(STATUS_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once())
+          .respond(
+              response().withStatusCode(HTTP_STATUS_OK)
+                  .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(VALIDATED)), APPLICATION_JSON));
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(STATUS_ENDPOINT_URL)
           .withQueryStringParameter(DEPLOYMENT_ID_QUERY_PARAM, PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID)
-          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once()).respond(
-          response().withStatusCode(HTTP_STATUS_OK)
-              .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(PUBLISHING)), APPLICATION_JSON));
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(STATUS_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once())
+          .respond(
+              response().withStatusCode(HTTP_STATUS_OK)
+                  .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(PUBLISHING)), APPLICATION_JSON));
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(STATUS_ENDPOINT_URL)
           .withQueryStringParameter(DEPLOYMENT_ID_QUERY_PARAM, PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID)
-          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once()).respond(
-          response().withStatusCode(HTTP_STATUS_OK)
-              .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(PUBLISHED)), APPLICATION_JSON));
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH), once())
+          .respond(
+              response().withStatusCode(HTTP_STATUS_OK)
+                  .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(PUBLISHED)), APPLICATION_JSON));
 
       // for publish-single-module-without-checksums-it
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(UPLOAD_ENDPOINT_URL)
-              .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_WITHOUT_CHECKSUMS_IT_AUTH), once())
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_WITHOUT_CHECKSUMS_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_CREATED)
               .withBody(PUBLISH_SINGLE_MODULE_WITHOUT_CHECKSUMS_IT_DEPLOYMENT_ID));
 
       // for publish-single-module-with-required-checksums-it
-      mockServerClient.when(request().withMethod(HTTP_POST_METHOD).withPath(UPLOAD_ENDPOINT_URL)
-              .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_WITH_REQUIRED_CHECKSUMS_IT_AUTH), once())
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_WITH_REQUIRED_CHECKSUMS_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_CREATED)
               .withBody(PUBLISH_SINGLE_MODULE_WITH_REQUIRED_CHECKSUMS_IT_AUTH_IT_DEPLOYMENT_ID));
 
       // for ignore published components
-      mockServerClient.when(request().withMethod(HTTP_GET_METHOD).withPath(PUBLISHED_ENDPOINT_URL)
-              .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
-              .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, "bundle-bom-parent-module-it-published")
-              .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
+      mockServerClient.when(request().withMethod(HTTP_GET_METHOD)
+          .withPath(PUBLISHED_ENDPOINT_URL)
+          .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
+          .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, "bundle-bom-parent-module-it-published")
+          .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
           .respond(response().withStatusCode(HTTP_STATUS_OK)
               .withBody(COMPONENT_PUBLISHED_TRUE));
-      mockServerClient.when(request().withMethod(HTTP_GET_METHOD).withPath(PUBLISHED_ENDPOINT_URL)
-              .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
-              .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, "child11")
-              .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
+      mockServerClient.when(request().withMethod(HTTP_GET_METHOD)
+          .withPath(PUBLISHED_ENDPOINT_URL)
+          .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
+          .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, "child11")
+          .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
           .respond(response().withStatusCode(HTTP_STATUS_OK)
               .withBody(COMPONENT_PUBLISHED_FALSE));
-      mockServerClient.when(request().withMethod(HTTP_GET_METHOD).withPath(PUBLISHED_ENDPOINT_URL)
-              .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
-              .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, "child22")
-              .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
+      mockServerClient.when(request().withMethod(HTTP_GET_METHOD)
+          .withPath(PUBLISHED_ENDPOINT_URL)
+          .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
+          .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, "child22")
+          .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
           .respond(response().withStatusCode(HTTP_STATUS_OK)
               .withBody(COMPONENT_PUBLISHED_FALSE));
-      mockServerClient.when(request().withMethod(HTTP_GET_METHOD).withPath(PUBLISHED_ENDPOINT_URL)
-              .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
-              .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, " bundle-bom-module-it")
-              .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
+      mockServerClient.when(request().withMethod(HTTP_GET_METHOD)
+          .withPath(PUBLISHED_ENDPOINT_URL)
+          .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central")
+          .withQueryStringParameter(COMPONENT_NAME_QUERY_PARAM, " bundle-bom-module-it")
+          .withQueryStringParameter(COMPONENT_VERSION_QUERY_PARAM, "1.0.0"))
           .respond(response().withStatusCode(HTTP_STATUS_OK)
               .withBody(COMPONENT_PUBLISHED_FALSE));
-      mockServerClient.when(request().withMethod(HTTP_GET_METHOD).withPath(PUBLISHED_ENDPOINT_URL)
-              .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central"))
+      mockServerClient.when(request().withMethod(HTTP_GET_METHOD)
+          .withPath(PUBLISHED_ENDPOINT_URL)
+          .withQueryStringParameter(COMPONENT_NAMESPACE_QUERY_PARAM, "org.sonatype.central"))
           .respond(response().withStatusCode(HTTP_STATUS_OK)
               .withBody(COMPONENT_PUBLISHED_FALSE));
 
@@ -183,7 +203,7 @@ public class MockserverConfiguration
           .when(request()
               .withMethod(HTTP_PUT_METHOD)
               .withPath("/snapshots/.*"))
-          //.withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_IT_AUTH), once())
+          // .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_SINGLE_MODULE_IT_AUTH), once())
           .respond(response().withStatusCode(HTTP_STATUS_OK)
               .withBody(PUBLISH_SINGLE_MODULE_IT_DEPLOYMENT_ID));
     }

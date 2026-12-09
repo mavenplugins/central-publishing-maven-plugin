@@ -43,8 +43,14 @@ public class PublisherBundleTest
     PublisherBundle bundle = null;
     try {
       bundle = new PublisherBundle.BundleBuilder(sourcePath).bundleName("test1.zip")
-          .add(paths.get(0)).add(paths.get(1)).add(paths.get(2)).add(paths.get(3))
-          .add(paths.get(8)).add(paths.get(9)).add(paths.get(10)).add(paths.get(11))
+          .add(paths.get(0))
+          .add(paths.get(1))
+          .add(paths.get(2))
+          .add(paths.get(3))
+          .add(paths.get(8))
+          .add(paths.get(9))
+          .add(paths.get(10))
+          .add(paths.get(11))
           .build();
 
       assertNotNull(bundle);

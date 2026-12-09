@@ -49,8 +49,8 @@ public class UploadPublisherEndpointTest
     }
   }
 
-  //@Test
-  //@Disabled("for debugging/testing purpose only. Update test credentials to valid values before run")
+  // @Test
+  // @Disabled("for debugging/testing purpose only. Update test credentials to valid values before run")
   public void call_ValidRequest() throws IOException {
     UploadPublisherEndpoint endpoint = new UploadPublisherEndpoint();
     AuthProvider authProvider =
@@ -58,7 +58,8 @@ public class UploadPublisherEndpointTest
     Path bodyFile = Files.createTempFile("body", ".txt");
     try {
       Files.write(bodyFile, "test string".getBytes());
-      String response = endpoint.call("https://central.sonatype.com", authProvider, authProvider.getQueryParams(), bodyFile);
+      String response =
+          endpoint.call("https://central.sonatype.com", authProvider, authProvider.getQueryParams(), bodyFile);
       assertNotNull(response);
     }
     finally {

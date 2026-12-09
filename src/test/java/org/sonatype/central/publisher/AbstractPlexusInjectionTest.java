@@ -37,8 +37,10 @@ public abstract class AbstractPlexusInjectionTest
     }
   }
 
-  public void injectValue(final Object target, final String fieldName, final Object value)
-      throws IllegalAccessException, NoSuchFieldException
+  public void injectValue(
+      final Object target,
+      final String fieldName,
+      final Object value) throws IllegalAccessException, NoSuchFieldException
   {
     Field targetField = null;
     Class<?> targetClass = target.getClass();

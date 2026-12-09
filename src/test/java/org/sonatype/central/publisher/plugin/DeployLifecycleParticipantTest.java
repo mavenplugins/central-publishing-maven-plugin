@@ -58,12 +58,16 @@ public class DeployLifecycleParticipantTest
   public void replaceMavenDeployPluginExecution() throws MavenExecutionException {
     final Model model = createModel("simple");
 
-    model.getBuild().getPlugins().add(
-        createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
 
     // our plugin just declared as extension. no goals
-    model.getBuild().getPlugins().add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
-        CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID));
+    model.getBuild()
+        .getPlugins()
+        .add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
+            CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID));
 
     final MavenSession mockSession = createSessionWithProjectsForModels(model);
 
@@ -79,17 +83,19 @@ public class DeployLifecycleParticipantTest
   }
 
   @Test
-  public void replaceNexusStagingPluginExecution()
-      throws MavenExecutionException
-  {
+  public void replaceNexusStagingPluginExecution() throws MavenExecutionException {
     final Model model = createModel("simple");
 
-    model.getBuild().getPlugins().add(
-        createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
 
     // our plugin just declared as extension, nothing more. no goals
-    model.getBuild().getPlugins().add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
-        CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID));
+    model.getBuild()
+        .getPlugins()
+        .add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
+            CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID));
 
     final MavenSession mockSession = createSessionWithProjectsForModels(model);
 
@@ -105,19 +111,23 @@ public class DeployLifecycleParticipantTest
   }
 
   @Test
-  public void replaceBothMavenDeployAndNexusStagingPluginExecution()
-      throws MavenExecutionException
-  {
+  public void replaceBothMavenDeployAndNexusStagingPluginExecution() throws MavenExecutionException {
     final Model model = createModel("simple");
 
-    model.getBuild().getPlugins().add(
-        createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
-    model.getBuild().getPlugins().add(
-        createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
 
     // our plugin just declared as extension, nothing more. no goals
-    model.getBuild().getPlugins().add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
-        CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID));
+    model.getBuild()
+        .getPlugins()
+        .add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
+            CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID));
 
     final MavenSession mockSession = createSessionWithProjectsForModels(model);
 
@@ -134,19 +144,23 @@ public class DeployLifecycleParticipantTest
   }
 
   @Test
-  public void notReplacingWhenManuallySetPlugin()
-      throws MavenExecutionException
-  {
+  public void notReplacingWhenManuallySetPlugin() throws MavenExecutionException {
     final Model model = createModel("simple-but-manually-set");
 
-    model.getBuild().getPlugins().add(
-        createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
-    model.getBuild().getPlugins().add(
-        createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
 
     // out plugin declared as extension with manually set execution
-    model.getBuild().getPlugins().add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
-        CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, "publish"));
+    model.getBuild()
+        .getPlugins()
+        .add(createPlugin(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID,
+            CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, "publish"));
 
     final MavenSession mockSession = createSessionWithProjectsForModels(model);
 
@@ -164,9 +178,7 @@ public class DeployLifecycleParticipantTest
   }
 
   @Test
-  public void notReplacingWhenNoMavenDeployOrNexusStagingExecutions()
-      throws MavenExecutionException
-  {
+  public void notReplacingWhenNoMavenDeployOrNexusStagingExecutions() throws MavenExecutionException {
     final Model model = createModel("test");
     final MavenSession mockSession = createSessionWithProjectsForModels(model);
 
@@ -177,46 +189,60 @@ public class DeployLifecycleParticipantTest
   }
 
   @Test
-  public void replacePluginInMultiModuleStructure()
-      throws MavenExecutionException
-  {
+  public void replacePluginInMultiModuleStructure() throws MavenExecutionException {
     final Model aggregatorPom = createModel("aggregator");
 
     // parent-A:
     final Model parentA = createModel("parent-a");
-    parentA.getBuild().getPlugins().add(
-        createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
+    parentA.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
     // our plugin declared as extension, no execution and A specific param
-    parentA.getBuild().getPlugins().add(
-        createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
-            "profile-a"));
+    parentA.getBuild()
+        .getPlugins()
+        .add(
+            createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
+                "profile-a"));
 
     // module-A:
     final Model moduleA = createModel("module-a");
-    moduleA.getBuild().getPlugins().add(
-        createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
+    moduleA.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
     // our plugin declared as extension, no execution and A specific param
-    moduleA.getBuild().getPlugins().add(
-        createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
-            "profile-a"));
+    moduleA.getBuild()
+        .getPlugins()
+        .add(
+            createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
+                "profile-a"));
 
     // parent-B:
     final Model parentB = createModel("parent-b");
-    parentB.getBuild().getPlugins().add(
-        createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
+    parentB.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
     // our plugin declared as extension, no execution and A specific param
-    parentB.getBuild().getPlugins().add(
-        createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
-            "profile-b"));
+    parentB.getBuild()
+        .getPlugins()
+        .add(
+            createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
+                "profile-b"));
 
     // module-B:
     final Model moduleB = createModel("module-b");
-    moduleB.getBuild().getPlugins().add(
-        createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
+    moduleB.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(NEXUS_STAGING_PLUGIN_GROUP_ID, NEXUS_STAGING_PLUGIN_ARTIFACT_ID, "deploy"));
     // our plugin declared as extension, no execution and A specific param
-    moduleB.getBuild().getPlugins().add(
-        createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
-            "profile-b"));
+    moduleB.getBuild()
+        .getPlugins()
+        .add(
+            createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
+                "profile-b"));
 
     final MavenSession mockSession =
         createSessionWithProjectsForModels(aggregatorPom, parentA, moduleA, parentB, moduleB);
@@ -253,27 +279,31 @@ public class DeployLifecycleParticipantTest
   @Test
   public void throwsExceptionWhenMultipleDeclarations() {
     final Model model = createModel("bad");
-    model.getBuild().getPlugins().add(
-        createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPlugin(MAVEN_DEPLOY_PLUGIN_GROUP_ID, MAVEN_DEPLOY_PLUGIN_ARTIFACT_ID, "deploy"));
     // our plugin declared MULTIPLE TIMES
-    model.getBuild().getPlugins().add(
-        createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
-            "profile-a"));
-    model.getBuild().getPlugins().add(
-        createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
-            "profile-a"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
+                "profile-a"));
+    model.getBuild()
+        .getPlugins()
+        .add(
+            createPluginAndSetConfig(CENTRAL_PUBLISHING_PLUGIN_GROUP_ID, CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID, null,
+                "profile-a"));
 
     final MavenSession mockSession = createSessionWithProjectsForModels(model);
 
     Exception exception = assertThrows(
         MavenExecutionException.class,
-        () -> defaultLifecycleParticipant.afterProjectsRead(mockSession)
-    );
+        () -> defaultLifecycleParticipant.afterProjectsRead(mockSession));
     assertEquals(
         "The build contains multiple versions of plugin " + CENTRAL_PUBLISHING_PLUGIN_GROUP_ID + ":" +
             CENTRAL_PUBLISHING_PLUGIN_ARTIFACT_ID,
-        exception.getMessage()
-    );
+        exception.getMessage());
   }
 
   private Plugin createPlugin(String groupId, String artifactId) {

@@ -129,8 +129,7 @@ public class DeploymentPublishedWatcherImplTest
     assertThrows(
         DeploymentPublishTimedOutException.class,
         () -> deploymentPublishedWatcher.waitForDeploymentState(
-            buildWaitForDeploymentStateRequest(VALIDATED, waitMaxTimeInSeconds, waitPollingIntervalDefaultValue))
-    );
+            buildWaitForDeploymentStateRequest(VALIDATED, waitMaxTimeInSeconds, waitPollingIntervalDefaultValue)));
 
     verify(publisherClient, times(amountOfTimesToChecksStatus)).status(eq(TEST_DEPLOYMENT_ID));
   }
@@ -171,8 +170,7 @@ public class DeploymentPublishedWatcherImplTest
     assertThrows(
         DeploymentPublishTimedOutException.class,
         () -> deploymentPublishedWatcher.waitForDeploymentState(
-            buildWaitForDeploymentStateRequest(PUBLISHED, waitMaxTimeInSeconds, waitPollingIntervalDefaultValue))
-    );
+            buildWaitForDeploymentStateRequest(PUBLISHED, waitMaxTimeInSeconds, waitPollingIntervalDefaultValue)));
 
     verify(publisherClient, times(amountOfTimesToChecksStatus)).status(eq(TEST_DEPLOYMENT_ID));
   }
@@ -312,7 +310,6 @@ public class DeploymentPublishedWatcherImplTest
         TEST_DEPLOYMENT_ID,
         waitUntilRequest,
         waitMaxTimeInSeconds,
-        waitPollingIntervalInSeconds
-    );
+        waitPollingIntervalInSeconds);
   }
 }

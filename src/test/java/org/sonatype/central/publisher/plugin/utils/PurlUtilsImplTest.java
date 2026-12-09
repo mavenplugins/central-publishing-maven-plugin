@@ -24,7 +24,7 @@ import static org.junit.Assert.assertEquals;
 public class PurlUtilsImplTest
 {
   @Test
-  public void itShouldHandleInvalidPURLs(){
+  public void itShouldHandleInvalidPURLs() {
     PurlUtils subject = new PurlUtilsImpl();
     assertEquals(Optional.empty(), subject.toRepo1Url(null));
     assertEquals(Optional.empty(), subject.toRepo1Url(""));
@@ -32,8 +32,9 @@ public class PurlUtilsImplTest
   }
 
   @Test
-  public void itShouldConvertValidPURLsToRepo1URls(){
+  public void itShouldConvertValidPURLsToRepo1URls() {
     PurlUtils subject = new PurlUtilsImpl();
-    assertEquals(Optional.of("https://repo1.maven.org/maven2/test/group/test-package/0.1.0/"), subject.toRepo1Url("pkg:maven/test.group/test-package@0.1.0"));
+    assertEquals(Optional.of("https://repo1.maven.org/maven2/test/group/test-package/0.1.0/"),
+        subject.toRepo1Url("pkg:maven/test.group/test-package@0.1.0"));
   }
 }

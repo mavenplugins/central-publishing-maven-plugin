@@ -15,15 +15,6 @@
  */
 package org.sonatype.central.publisher.plugin;
 
-import org.apache.maven.artifact.Artifact;
-import org.apache.maven.execution.MavenSession;
-import org.apache.maven.project.MavenProject;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,13 +31,23 @@ import org.sonatype.central.publisher.plugin.stager.ArtifactStager;
 import org.sonatype.central.publisher.plugin.uploader.ArtifactUploader;
 import org.sonatype.central.publisher.plugin.watcher.DeploymentPublishedWatcher;
 
+import org.apache.maven.artifact.Artifact;
+import org.apache.maven.execution.MavenSession;
+import org.apache.maven.project.MavenProject;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.*;
 
-
-public class PublishMojoTest extends AbstractPlexusInjectionTest {
+public class PublishMojoTest
+    extends AbstractPlexusInjectionTest
+{
   @Mock
   private ArtifactBundler artifactBundler;
 
@@ -66,6 +67,7 @@ public class PublishMojoTest extends AbstractPlexusInjectionTest {
   ArtifactDeferrer artifactDeferrer;
 
   private File mockStagingDirectory;
+
   private File mockOutputDirectory;
 
   PublishMojo realMojo;

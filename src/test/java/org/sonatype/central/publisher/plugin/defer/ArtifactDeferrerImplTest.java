@@ -121,8 +121,7 @@ public class ArtifactDeferrerImplTest
         artifactRepositoryFactory,
         artifactRepositoryLayout,
         artifactInstaller,
-        artifactDeployer
-    );
+        artifactDeployer);
   }
 
   @After
@@ -149,22 +148,19 @@ public class ArtifactDeferrerImplTest
             anyString(),
             eq(artifactRepositoryLayout),
             eq(true)))
-        .thenReturn(deferredRepository);
+                .thenReturn(deferredRepository);
     when(deferredRepository.getId()).thenReturn("central");
     when(deferredRepository.getUrl()).thenReturn("http://deferurl/snapshots/");
 
     artifactDeferrer.install(
-        new DeferArtifactRequest(mavenSession, list, deferredDirectory, "http://deferurl/snapshots/", "central")
-    );
+        new DeferArtifactRequest(mavenSession, list, deferredDirectory, "http://deferurl/snapshots/", "central"));
 
     assertLineInIndex(2, expectedIndexLine("central", "http://deferurl/snapshots/"));
   }
 
   @Test
   @SuppressWarnings("deprecation")
-  public void when_RequestInvalid_Then_DoNotInstall()
-      throws MojoExecutionException, ArtifactInstallationException
-  {
+  public void when_RequestInvalid_Then_DoNotInstall() throws MojoExecutionException, ArtifactInstallationException {
     artifactDeferrer.install(new DeferArtifactRequest(null, null, null, null, null));
 
     verify(artifactInstaller, never()).install(any(File.class), any(Artifact.class), any(ArtifactRepository.class));
@@ -172,9 +168,7 @@ public class ArtifactDeferrerImplTest
 
   @Test
   @SuppressWarnings("deprecation")
-  public void when_RequestHasInvalidStagingDirectory_Then_DoNotInstall()
-      throws ArtifactInstallationException
-  {
+  public void when_RequestHasInvalidStagingDirectory_Then_DoNotInstall() throws ArtifactInstallationException {
     List<ArtifactWithFile> artifactWithFiles = createArtifactWithFileList();
     DeferArtifactRequest request = new DeferArtifactRequest(null, artifactWithFiles, null, null, null);
     MojoExecutionException thrown = assertThrows(MojoExecutionException.class, () -> artifactDeferrer.install(request));
@@ -185,9 +179,7 @@ public class ArtifactDeferrerImplTest
 
   @Test
   @SuppressWarnings("deprecation")
-  public void when_RequestHasMissingMavenSession_Then_DoNotInstall()
-      throws ArtifactInstallationException, IOException
-  {
+  public void when_RequestHasMissingMavenSession_Then_DoNotInstall() throws ArtifactInstallationException, IOException {
     List<ArtifactWithFile> artifactWithFiles = createArtifactWithFileList();
     File deferredDirectory = createTempDirectory(DEFAULT_DEFERRED_DIR_NAME).toFile();
 
@@ -200,9 +192,7 @@ public class ArtifactDeferrerImplTest
 
   @Test
   @SuppressWarnings("deprecation")
-  public void when_RequestHasMissingSnapshotUrl_Then_DoNotInstall()
-      throws ArtifactInstallationException, IOException
-  {
+  public void when_RequestHasMissingSnapshotUrl_Then_DoNotInstall() throws ArtifactInstallationException, IOException {
     List<ArtifactWithFile> artifactWithFiles = createArtifactWithFileList();
     File deferredDirectory = createTempDirectory(DEFAULT_DEFERRED_DIR_NAME).toFile();
 
@@ -215,7 +205,7 @@ public class ArtifactDeferrerImplTest
     String msg = "Deployment failed, missing snapshots url:\n" +
         "centralSnapshotsUrl element was not specified in the inside configuration element\n" +
         "or the repository element was not specified in the POM inside distributionManagement element";
-    
+
     assertThat(thrown.getMessage(), is(msg));
     verify(artifactInstaller, never()).install(any(), any(Artifact.class), any(ArtifactRepository.class));
   }
@@ -230,17 +220,14 @@ public class ArtifactDeferrerImplTest
   }
 
   @Test
-  public void when_Installed_Then_CanDeployUp()
-      throws ArtifactDeploymentException, MojoExecutionException, ArtifactInstallationException, IOException
-  {
+  public void when_Installed_Then_CanDeployUp() throws ArtifactDeploymentException, MojoExecutionException, ArtifactInstallationException, IOException {
     setupForValidInstall();
 
     MavenArtifactRepository localRepository = new MavenArtifactRepository();
     when(mavenSession.getLocalRepository()).thenReturn(localRepository);
 
     artifactDeferrer.install(
-        new DeferArtifactRequest(mavenSession, createArtifactWithFileList(), deferredDirectory, null, null)
-    );
+        new DeferArtifactRequest(mavenSession, createArtifactWithFileList(), deferredDirectory, null, null));
 
     artifactDeferrer.deployUp(mavenSession, deferredDirectory, distributionManagementArtifactRepository);
 
@@ -248,8 +235,7 @@ public class ArtifactDeferrerImplTest
         .deploy(eq(deferredDirectory.toPath().resolve(expectedArtifactPath()).toFile()),
             any(DefaultArtifact.class),
             eq(distributionManagementArtifactRepository),
-            eq(localRepository)
-        );
+            eq(localRepository));
 
     // proof that not providing a remote repository will create one from the index
     when(artifactRepositoryFactory
@@ -258,7 +244,7 @@ public class ArtifactDeferrerImplTest
             anyString(),
             eq(artifactRepositoryLayout),
             eq(true)))
-        .thenReturn(deferredRepository);
+                .thenReturn(deferredRepository);
 
     artifactDeferrer.deployUp(mavenSession, deferredDirectory, null);
 
@@ -266,8 +252,7 @@ public class ArtifactDeferrerImplTest
         .deploy(eq(deferredDirectory.toPath().resolve(expectedArtifactPath()).toFile()),
             any(DefaultArtifact.class),
             eq(deferredRepository),
-            eq(localRepository)
-        );
+            eq(localRepository));
   }
 
   private void setupForValidInstall() {
@@ -301,8 +286,7 @@ public class ArtifactDeferrerImplTest
         "n/a",
         "n/a",
         serverId,
-        snapshotsUrl
-    );
+        snapshotsUrl);
   }
 
   private String expectedArtifactPath() {
@@ -312,8 +296,7 @@ public class ArtifactDeferrerImplTest
         artifact.getVersion(),
         artifact.getArtifactId(),
         artifact.getVersion(),
-        artifact.getType()
-    );
+        artifact.getType());
   }
 
   private void assertLineInIndex(int lineNumber, String expected) {
