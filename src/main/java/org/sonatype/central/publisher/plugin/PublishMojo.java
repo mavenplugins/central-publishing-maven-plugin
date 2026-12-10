@@ -1,8 +1,18 @@
 /*
- * Copyright (c) 2022-present Sonatype, Inc. All rights reserved.
- * "Sonatype" is a trademark of Sonatype, Inc.
+ * Copyright (c) 2022-present Sonatype, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
-
 package org.sonatype.central.publisher.plugin;
 
 import java.io.File;
@@ -16,8 +26,8 @@ import org.sonatype.central.publisher.client.PublisherClient;
 import org.sonatype.central.publisher.client.model.PublishingType;
 import org.sonatype.central.publisher.plugin.bundler.ArtifactBundler;
 import org.sonatype.central.publisher.plugin.config.PlexusContextConfig;
-import org.sonatype.central.publisher.plugin.deffer.ArtifactDeferrer;
-import org.sonatype.central.publisher.plugin.deffer.ArtifactDeferrerImpl;
+import org.sonatype.central.publisher.plugin.defer.ArtifactDeferrer;
+import org.sonatype.central.publisher.plugin.defer.ArtifactDeferrerImpl;
 import org.sonatype.central.publisher.plugin.deleter.DeploymentDeleter;
 import org.sonatype.central.publisher.plugin.model.ArtifactWithFile;
 import org.sonatype.central.publisher.plugin.model.BundleArtifactRequest;
@@ -76,6 +86,8 @@ import static org.sonatype.central.publisher.plugin.Constants.PUBLISHING_SERVER_
 import static org.sonatype.central.publisher.plugin.Constants.PUBLISHING_SERVER_ID_NAME;
 import static org.sonatype.central.publisher.plugin.Constants.PUBLISH_COMPLETION_POLL_INTERVAL_DEFAULT_VALUE;
 import static org.sonatype.central.publisher.plugin.Constants.PUBLISH_COMPLETION_POLL_INTERVAL_NAME;
+import static org.sonatype.central.publisher.plugin.Constants.SKIP_UPLOAD_DEFAULT_VALUE;
+import static org.sonatype.central.publisher.plugin.Constants.SKIP_UPLOAD_NAME;
 import static org.sonatype.central.publisher.plugin.Constants.WAIT_FOR_PUBLISH_COMPLETION_DEFAULT_VALUE;
 import static org.sonatype.central.publisher.plugin.Constants.WAIT_FOR_PUBLISH_COMPLETION_NAME;
 import static org.sonatype.central.publisher.plugin.Constants.WAIT_MAX_TIME_DEFAULT_VALUE;
@@ -84,7 +96,7 @@ import static org.sonatype.central.publisher.plugin.Constants.WAIT_POLLING_INTER
 import static org.sonatype.central.publisher.plugin.Constants.WAIT_POLLING_INTERVAL_NAME;
 import static org.sonatype.central.publisher.plugin.Constants.WAIT_UNTIL_DEFAULT_VALUE;
 import static org.sonatype.central.publisher.plugin.Constants.WAIT_UNTIL_NAME;
-import static org.sonatype.central.publisher.plugin.deffer.ArtifactDeferrerImpl.INDEX_FILE_NAME;
+import static org.sonatype.central.publisher.plugin.defer.ArtifactDeferrerImpl.INDEX_FILE_NAME;
 
 @Mojo(name = "publish", defaultPhase = LifecyclePhase.DEPLOY, requiresOnline = true, threadSafe = true)
 public class PublishMojo
@@ -275,6 +287,21 @@ public class PublishMojo
   private boolean ignorePublishedComponents;
 
   /**
+   * Create the bundle, but skip uploading it and publishing it. This is useful for creating a bundle and manually
+   * uploading it through central.sonatype.com. The bundle is written to the output directory. For snapshots, the
+   * artifacts are staged, but not deployed.
+   * <p>
+   * Artifacts are still staged and bundled. To leave a module's artifacts out of the publication altogether, use
+   * {@code skipPublishing}. Nothing is sent to Central when this is set, so no credentials for
+   * {@code publishingServerId} are needed, unless {@code ignorePublishedComponents} is also set, as that asks Central
+   * which components are already published. Defaults to {@link Constants#SKIP_UPLOAD_DEFAULT_VALUE}.
+   *
+   * @since 0.12.0
+   */
+  @Parameter(property = SKIP_UPLOAD_NAME, defaultValue = SKIP_UPLOAD_DEFAULT_VALUE)
+  private boolean skipUpload;
+
+  /**
    * Assign artifacts that must not be added to the bundle that represents the deployment that will be published.
    *
    * @since 0.1.6
@@ -438,7 +465,11 @@ public class PublishMojo
       processSnapshot(artifactWithFiles, deferredDirectory);
     }
     else {
-      configurePublisherClient();
+      // Credentials are needed to upload, and to ask Central which components are already published. When the
+      // upload is skipped and that check is not requested, nothing is sent to Central.
+      if (!skipUpload || ignorePublishedComponents) {
+        configurePublisherClient();
+      }
       processRelease(artifactWithFiles, stagingDirectory);
     }
 
@@ -474,7 +505,7 @@ public class PublishMojo
     }
   }
 
-  private void postProcessSnapshot(final File deferredDirectory) throws MojoExecutionException {
+  protected void postProcessSnapshot(final File deferredDirectory) throws MojoExecutionException {
     try {
       if (!DirectoryUtils.hasFiles(deferredDirectory)) {
         getLog().debug("Skipping Central Staging Publishing as no staged artifacts were found.");
@@ -482,6 +513,13 @@ public class PublishMojo
       }
 
       if (Files.exists(new File(deferredDirectory, INDEX_FILE_NAME).toPath())) {
+        if (skipUpload) {
+          getLog().info(format(
+              "Skipping the deployment of the staged SNAPSHOT artifacts at user's request (%s). They are in %s",
+              SKIP_UPLOAD_NAME,
+              deferredDirectory));
+          return;
+        }
 
         // note that we pass a null for the remote repository, to get repository from the index from an install.
         artifactDeferrer.deployUp(getMavenSession(), deferredDirectory, null);
@@ -581,6 +619,14 @@ public class PublishMojo
             outputDirectory,
             outputFilename,
             checksumRequest));
+
+    if (skipUpload) {
+      getLog().info(format(
+          "Skipping the upload of the bundle at user's request (%s). The bundle is at %s",
+          SKIP_UPLOAD_NAME,
+          bundleFile));
+      return;
+    }
 
     UploadArtifactRequest uploadRequest = new UploadArtifactRequest(deploymentName, bundleFile, publishingType);
     String deploymentId = artifactUploader.upload(uploadRequest);

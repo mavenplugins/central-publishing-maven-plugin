@@ -1,29 +1,76 @@
-# central-publishing-maven-plugin
+# Central Publishing Maven Plugin
 
-[![Apache License](https://img.shields.io/github/license/mavenplugins/central-publishing-maven-plugin?label=License)](./LICENSE)
-[![CI](https://github.com/mavenplugins/central-publishing-maven-plugin/actions/workflows/build_and_deploy.yml/badge.svg)](https://github.com/mavenplugins/central-publishing-maven-plugin/actions/workflows/build_and_deploy.yml)
-[![Maven Central Snapshot](https://img.shields.io/maven-metadata/v?label=Maven%20Central%20Snapshot&metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fmavenplugins%2Fcentral-publishing-maven-plugin%2Fmaven-metadata.xml)](https://central.sonatype.com/repository/maven-snapshots/io/github/mavenplugins/central-publishing-maven-plugin/maven-metadata.xml)
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.mavenplugins/central-publishing-maven-plugin.svg?label=Maven%20Central)](https://search.maven.org/artifact/io.github.mavenplugins/central-publishing-maven-plugin)
+<!-- Badges Section -->
+[![shield_license]][license_file]
+![Maven Central Version](https://img.shields.io/maven-central/v/org.sonatype.central/central-publishing-maven-plugin)
+![Maven Versions](https://img.shields.io/badge/Maven_Versions-3.9.16_--_3.10.0-blue?logo=apachemaven)
 
+---
 
-## Overview 
-Source code initially taken from [central-publishing-maven-plugin on Maven Central](https://repo1.maven.org/maven2/org/sonatype/central/central-publishing-maven-plugin/).<br>
+A Maven plugin for publishing components to [Maven Central](https://central.sonatype.com) through the Central Portal.
+It bundles the artifacts of a build, uploads the bundle to the Central Portal and, optionally, waits for it to be
+validated or published. For full usage documentation see
+[Publish via the Central Portal Maven plugin](https://central.sonatype.org/publish/publish-portal-maven).
 
-The original SCM URL [central-publishing-maven-plugin Source Control](https://github.com/sonatype/central-publishing-maven-plugin) is looking to be a private repo.
+- [Usage](#usage)
+- [Compatibility](#compatibility)
+- [Development](#development)
+- [The Fine Print](#the-fine-print)
 
-> [!NOTE]
-> This is an Open Source fork of the original Sonatype managed plugin.<br>
-> It has a different groupId `io.github.mavenplugins`.<br>
->
-> Please refer to [Release Notes](https://github.com/mavenplugins/central-publishing-maven-plugin/releases) for enhancements vs. the original Sonatype managed plugin.
+## Usage
 
+Add the plugin to your project with `<extensions>true</extensions>` and configure the server id that holds your Central
+Portal user token in `settings.xml`:
 
-## Documentation
-- [Central Publishing Maven Plugin](https://mavenplugins.github.io/central-publishing-maven-plugin/)
-- Sonatype:
-  - [Publishing via the Central Portal](https://central.sonatype.org/publish/publish-portal-maven/)
-  - [Publisher API](https://central.sonatype.com/api-doc)
+```xml
 
+<plugin>
+    <groupId>org.sonatype.central</groupId>
+    <artifactId>central-publishing-maven-plugin</artifactId>
+    <version>VERSION</version>
+    <extensions>true</extensions>
+    <configuration>
+        <publishingServerId>central</publishingServerId>
+    </configuration>
+</plugin>
+```
 
-## Changelog
-See [Release Notes](https://github.com/mavenplugins/central-publishing-maven-plugin/releases)
+Then run `mvn deploy`. See the
+[plugin documentation](https://central.sonatype.org/publish/publish-portal-maven) for all configuration options,
+including `autoPublish`, `waitUntil`, `checksums`, `excludeArtifacts` and snapshot publishing.
+
+## Compatibility
+
+| Maven  | Status                                     |
+|--------|--------------------------------------------|
+| 3.9.x  | Supported                                  |
+| 3.10.x | Supported from `0.12.0`                    |
+| 4.x    | **Not yet supported.** See the note below. |
+
+When the plugin is used with `<extensions>true</extensions>`, it replaces the `maven-deploy-plugin` bindings at runtime.
+This is known to **not work on Maven 4**: the build can finish successfully without publishing anything. 
+See https://github.com/sonatype-nexus-community/central-publishing-maven-plugin/issues/7.
+
+## Development
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
+
+## The Fine Print
+
+Remember:
+
+This project is part of the [Sonatype Nexus Community](https://github.com/sonatype-nexus-community) organization, which
+is not officially supported by Sonatype. Please review the latest pull requests, issues, and commits to understand this
+project's readiness for contribution and use.
+
+* File suggestions and requests on this repo through GitHub Issues, so that the community can pitch in
+* Use or contribute to this project according to your organization's policies and your own risk tolerance
+* Don't file Sonatype support tickets related to this project— it won't reach the right people that way
+
+Last but not least of all - have fun!
+
+<!-- Links Section -->
+
+[shield_license]: https://img.shields.io/github/license/sonatype-nexus-community/central-publishing-maven-plugin?logo=open%20source%20initiative&logoColor=white "license"
+
+[license_file]: https://github.com/sonatype-nexus-community/central-publishing-maven-plugin/blob/main/LICENSE

@@ -1,16 +1,32 @@
 /*
- * Copyright (c) 2022-present Sonatype, Inc. All rights reserved.
- * "Sonatype" is a trademark of Sonatype, Inc.
+ * Copyright (c) 2022-present Sonatype, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.sonatype.central.publisher.plugin.utils;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.sonatype.central.publisher.plugin.model.ArtifactWithFile;
 import org.sonatype.central.publisher.plugin.model.ChecksumRequest;
@@ -34,6 +50,15 @@ public class ProjectUtilsImpl
     implements ProjectUtils
 {
   public static final String MAVEN_METADATA_CENTRAL_STAGING_XML = "maven-metadata-central-staging.xml";
+
+  // Files a Maven local repository keeps about its content. Newer Maven versions write them into the staging
+  // repository, and Central rejects a bundle holding them.
+  private static final List<String> LOCAL_REPOSITORY_FILES =
+      Arrays.asList("maven-metadata-local.xml", "_remote.repositories");
+
+  private static final List<String> CHECKSUM_SUFFIXES = Arrays.asList(".md5", ".sha1", ".sha256", ".sha512");
+
+  private static final String LOCKS_DIRECTORY = ".locks";
 
   @Requirement
   private HashUtils hashUtils;
@@ -142,8 +167,7 @@ public class ProjectUtilsImpl
 
   private List<ArtifactWithFile> getArtifactsFromPomProject(final MavenProject mavenProject) {
     List<ArtifactWithFile> artifactWithFiles = new ArrayList<>();
-    File pomFile = findConsumerPom(mavenProject).orElse(mavenProject.getFile());
-    artifactWithFiles.add(new ArtifactWithFile(pomFile, mavenProject.getArtifact()));
+    artifactWithFiles.add(new ArtifactWithFile(mavenProject.getFile(), mavenProject.getArtifact()));
 
     artifactWithFiles.addAll(getAttachedArtifacts(mavenProject));
 
@@ -158,8 +182,7 @@ public class ProjectUtilsImpl
     List<Artifact> attachedArtifacts = mavenProject.getAttachedArtifacts();
     List<ArtifactWithFile> artifactWithFiles = new ArrayList<>();
 
-    File pomFile = findConsumerPom(mavenProject).orElse(mavenProject.getFile());
-    artifact.addMetadata(new ProjectArtifactMetadata(artifact, pomFile));
+    artifact.addMetadata(new ProjectArtifactMetadata(artifact, mavenProject.getFile()));
 
     final File file = artifact.getFile();
 
@@ -172,7 +195,7 @@ public class ProjectUtilsImpl
       final Artifact pomArtifact =
           artifactFactory.createProjectArtifact(artifact.getGroupId(), artifact.getArtifactId(),
               artifact.getBaseVersion());
-      pomArtifact.setFile(pomFile);
+      pomArtifact.setFile(mavenProject.getFile());
 
       artifactWithFiles.add(new ArtifactWithFile(pomArtifact.getFile(), pomArtifact));
 
@@ -188,70 +211,75 @@ public class ProjectUtilsImpl
     return artifactWithFiles;
   }
 
-  private static final String CONSUMER_CLASSIFIER = "consumer";
-
-  private static final String POM_TYPE = "pom";
-
-  private static final String POM_SIGNATURE_TYPE = "pom.asc";
-
-  /**
-   * Collect attached artifacts, replacing Maven 4 consumer POM artifacts with their proper roles.
-   * Single-pass over attached artifacts to classify and transform them.
-   */
   private List<ArtifactWithFile> getAttachedArtifacts(final MavenProject mavenProject) {
-    File consumerPomSignatureFile = null;
-    List<Artifact> regularArtifacts = new ArrayList<>();
-
-    for (Artifact artifact : mavenProject.getAttachedArtifacts()) {
-      if (isConsumerPom(artifact) || isConsumerPomSignature(artifact)) {
-        if (isConsumerPomSignature(artifact)) {
-          consumerPomSignatureFile = artifact.getFile();
-        }
-        // consumer POM and its signature are excluded from regular artifacts
-      }
-      else {
-        regularArtifacts.add(artifact);
-      }
-    }
-
-    final File pomSignatureReplacement = consumerPomSignatureFile;
-    return regularArtifacts
+    return mavenProject.getAttachedArtifacts()
         .stream()
-        .map(artifact -> {
-          if (pomSignatureReplacement != null && isBuildPomSignature(artifact)) {
-            return new ArtifactWithFile(pomSignatureReplacement, artifact);
-          }
-          return new ArtifactWithFile(artifact.getFile(), artifact);
-        })
+        .map(artifact -> new ArtifactWithFile(artifact.getFile(), artifact))
         .collect(toList());
   }
 
-  /**
-   * Find the Maven 4 consumer POM among attached artifacts.
-   * Maven 4 attaches it with classifier "consumer" and type "pom".
-   */
-  private Optional<File> findConsumerPom(final MavenProject mavenProject) {
-    for (Artifact artifact : mavenProject.getAttachedArtifacts()) {
-      if (isConsumerPom(artifact)) {
-        return Optional.ofNullable(artifact.getFile());
+  @Override
+  public void deleteLocalRepositoryFiles(final Path stagingDir) {
+    if (!Files.isDirectory(stagingDir)) {
+      return;
+    }
+
+    try (Stream<Path> walk = Files.walk(stagingDir)) {
+      // Everything under a .locks directory goes with it, so do not look inside one for further matches.
+      final List<Path> toDelete = walk
+          .filter(path -> isLocalRepositoryFile(path) || isUnderLocksDirectory(stagingDir, path))
+          .collect(toList());
+      // Deepest paths first, so a directory is only removed after what is in it.
+      toDelete.sort(Comparator.reverseOrder());
+      for (final Path path : toDelete) {
+        deleteLocalRepositoryPath(path);
       }
     }
-    return Optional.empty();
+    catch (IOException | UncheckedIOException e) {
+      getLogger().error(String.format("Pre Bundling - failed to scan %s for local repository files", stagingDir), e);
+    }
   }
 
-  private static boolean isConsumerPom(final Artifact artifact) {
-    return CONSUMER_CLASSIFIER.equals(artifact.getClassifier())
-        && POM_TYPE.equals(artifact.getType());
+  private boolean isLocalRepositoryFile(final Path path) {
+    if (!Files.isRegularFile(path)) {
+      return false;
+    }
+    final String name = path.getFileName().toString();
+    for (final String localRepositoryFile : LOCAL_REPOSITORY_FILES) {
+      if (name.equals(localRepositoryFile)) {
+        return true;
+      }
+      for (final String checksumSuffix : CHECKSUM_SUFFIXES) {
+        if (name.equals(localRepositoryFile + checksumSuffix)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
-  private static boolean isConsumerPomSignature(final Artifact artifact) {
-    return CONSUMER_CLASSIFIER.equals(artifact.getClassifier())
-        && POM_SIGNATURE_TYPE.equals(artifact.getType());
+  /**
+   * A {@code .locks} directory anywhere in the staging directory, and everything below it. Nothing with that name can
+   * be part of a published component.
+   */
+  private boolean isUnderLocksDirectory(final Path stagingDir, final Path path) {
+    for (final Path segment : stagingDir.relativize(path)) {
+      if (LOCKS_DIRECTORY.equals(segment.toString())) {
+        return true;
+      }
+    }
+    return false;
   }
 
-  private static boolean isBuildPomSignature(final Artifact artifact) {
-    return (artifact.getClassifier() == null || artifact.getClassifier().isEmpty())
-        && POM_SIGNATURE_TYPE.equals(artifact.getType());
+  private void deleteLocalRepositoryPath(final Path path) {
+    try {
+      if (Files.deleteIfExists(path)) {
+        getLogger().info(String.format("Pre Bundling - deleted %s", path));
+      }
+    }
+    catch (IOException e) {
+      getLogger().error(String.format("Pre Bundling - failed to delete %s", path), e);
+    }
   }
 
   private void deleteMavenMetadataCentralStagingXml(final MavenProject project, final Path sourceDir) {

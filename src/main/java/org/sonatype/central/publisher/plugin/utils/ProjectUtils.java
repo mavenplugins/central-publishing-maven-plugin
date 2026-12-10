@@ -1,6 +1,17 @@
 /*
- * Copyright (c) 2022-present Sonatype, Inc. All rights reserved.
- * "Sonatype" is a trademark of Sonatype, Inc.
+ * Copyright (c) 2022-present Sonatype, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package org.sonatype.central.publisher.plugin.utils;
 
@@ -29,6 +40,19 @@ public interface ProjectUtils
    * @param sourceDir - {@link Path}
    */
   void deleteGroupArtifactMavenMetadataCentralStagingXml(final MavenProject project, final Path sourceDir);
+
+  /**
+   * Delete the files that a Maven local repository keeps about its content from the whole {@code stagingDir}, for all
+   * modules. Newer Maven versions treat the {@code file://} staging repository as a local repository and write
+   * {@code maven-metadata-local.xml}, {@code _remote.repositories} and a {@code .locks} directory into it. Central
+   * rejects a bundle that holds them ("Bundle has content that does NOT have a .pom file").
+   * <p>
+   * A staging directory written by an older Maven holds none of these, and is left unchanged. A directory that does
+   * not exist is ignored.
+   *
+   * @param stagingDir - {@link Path}
+   */
+  void deleteLocalRepositoryFiles(final Path stagingDir);
 
   /**
    * Create checksum files for the direct files in the {@code sourceDir}. For example, if a {@code sourceDir} contains
