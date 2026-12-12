@@ -55,7 +55,7 @@ jobs:
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
           cache: maven
 
       - name: Set up Maven ${{ matrix.maven }}
@@ -102,7 +102,7 @@ jobs:
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
           cache: maven
 
       # The integration tests run Maven themselves, with whichever Maven runs this build, so this is the Maven
@@ -146,7 +146,7 @@ jobs:
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
           cache: maven
 
       # A single build is enough here, as the scan input does not depend on the Maven version.

@@ -84,6 +84,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>8</maven.compiler.source>
     <maven.compiler.target>8</maven.compiler.target>
+    <maven.compiler.release>${maven.compiler.target}</maven.compiler.release>
     <maven.compiler.showDeprecation>false</maven.compiler.showDeprecation>
     <maven.compiler.showWarnings>true</maven.compiler.showWarnings>
     <maven.version.range>[3.9.0,)</maven.version.range>
@@ -762,8 +763,9 @@
         <skip.gpg.signing>true</skip.gpg.signing>
 
         <!-- Maven Toolchain -->
-        <toolchain.executionEnablePhase>validate</toolchain.executionEnablePhase>
+        <!-- <toolchain.executionEnablePhase>validate</toolchain.executionEnablePhase> -->
         <toolchain.executionDisablePhase>_NEVER_</toolchain.executionDisablePhase>
+        <toolchain.executionEnablePhase>${toolchain.executionDisablePhase}</toolchain.executionEnablePhase>
         <toolchain.executionPhase>${toolchain.executionDisablePhase}</toolchain.executionPhase>
         <!-- Note: toolchain.jdkVersion is empty by default. It is supposed to be either set by profile 'toolchain'
                    below, by -D option via MAVEN_OPTS, on mvn commandline or by settings.xml -->
