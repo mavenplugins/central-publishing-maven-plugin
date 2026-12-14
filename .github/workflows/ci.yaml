@@ -49,14 +49,25 @@ jobs:
         with:
           persist-credentials: false
 
-      # The plugin is compiled at Java source level 8 (see pom.xml), and must stay buildable
-      # with a Java 8 toolchain, so Java 8 is what we build and test with.
-      - name: Set up Java
+      # The pom requires Java 17 for execution but the plugin is compiled
+      # at Java source and target level 8 (see pom.xml).
+      # A Java 8 toolchain will be installed for testing by a separate step below.
+      # So Java 8 is what we build and test with.
+      - name: Set up Java for building
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
+
+      - name: Set up Java for testing
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '8'
+          # add-toolchain-only:
+          set-default: false
+          overwrite-settings: false
 
       - name: Set up Maven ${{ matrix.maven }}
         env:
