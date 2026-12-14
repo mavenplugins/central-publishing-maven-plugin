@@ -1004,19 +1004,19 @@
         <toolchain.jdkVersion>${env.MAVEN_TOOLCHAIN_VERSION}</toolchain.jdkVersion>
       </properties>
     </profile>
-    <!-- Signing profile: Activated if SysEnv variable OSSRH_GPG_PASSPHRASE is defined. -->
+    <!-- Signing profile: Activated if SysEnv variable MAVEN_GPG_PASSPHRASE is defined. -->
     <!-- Note: This profile requires the following <server> node being defined in settings.xml: -->
     <!-- <servers>
            <server>
              <id>gpg.passphrase</id>
-             <passphrase>${env.OSSRH_GPG_PASSPHRASE}</passphrase>
+             <passphrase>${env.MAVEN_GPG_PASSPHRASE}</passphrase>
            </server>
          </servers> -->
     <profile>
       <id>mavenplugins-signing</id>
       <activation>
         <property>
-          <name>env.OSSRH_GPG_PASSPHRASE</name>
+          <name>env.MAVEN_GPG_PASSPHRASE</name>
         </property>
       </activation>
       <build>
@@ -1026,6 +1026,7 @@
             <artifactId>maven-gpg-plugin</artifactId>
             <configuration>
               <skip>${skip.gpg.signing}</skip>
+              <bestPractices>true</bestPractices>
               <!-- since gpg2, pinentry mode has to be set to loopback for unattended passphrase usage -->
               <gpgArguments>
                 <arg>--pinentry-mode</arg>
