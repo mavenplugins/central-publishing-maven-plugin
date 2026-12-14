@@ -85,7 +85,7 @@ jobs:
         id: evaluate
         # Do not fail here, so that the result is always reported below.
         continue-on-error: true
-        uses: sonatype/actions/evaluate@b1c823a70e98d3c67478cd72c0128712623455b9 # v1.14.1
+        uses: sonatype/actions/evaluate@89233b12425b753a467756357f0274b4915b5733 # v1.17.0
         with:
           iq-server-url: ${{ vars.SONATYPE_PLATFORM_URL }}
           username: ${{ secrets.SONATYPE_LIFECYCLE_USERNAME }}
