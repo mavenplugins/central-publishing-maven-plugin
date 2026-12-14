@@ -8,6 +8,12 @@ on:
         default: false
         type: boolean
         description: "Dry run release version: If true, this will deploy to staging with the release version appropriate to current snapshot but not release to Maven Central."
+      mavenOpts:
+        required: false
+        type: string
+        description: "Passed as env var MAVEN_OPTS to steps with mvn command"
+        default: ''
+
   push:
     branches:    
       #- '*'         # matches any branch that doesn't contain a '/'
@@ -32,6 +38,7 @@ jobs:
     with:
       runner: ubuntu-latest
       javaHomeVersion: '17'
+      mavenOpts: ${{ inputs.mavenOpts }}
       mavenVersion: '3.9.6'
       # Allow to deploy release version to test staging validation on OSSRH
       # Note: A release version will NOT be relased to Maven Central by this workflow!
