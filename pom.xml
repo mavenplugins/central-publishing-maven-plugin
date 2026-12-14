@@ -273,6 +273,9 @@
             <systemPropertyVariables>
               <java.awt.headless>true</java.awt.headless>
             </systemPropertyVariables>
+            <jdkToolchain>
+              <version>${maven.compiler.target}</version>
+            </jdkToolchain>
           </configuration>
         </plugin>
         <plugin>
