@@ -25,7 +25,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main,master]
 
 # No permissions by default. Each job asks only for what it needs.
 permissions: {}
