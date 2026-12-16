@@ -1,4 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<!--
 
     Copyright (c) 2022-present Sonatype, Inc.
 
@@ -15,7 +17,6 @@
     limitations under the License.
 
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>io.github.mavenplugins</groupId>
@@ -480,12 +481,12 @@
                 <excludes>
                   <exclude>target/generated-sources/**/*.java</exclude>
                 </excludes>
-                <trimTrailingWhitespace/>
-                <endWithNewline/>
+                <trimTrailingWhitespace />
+                <endWithNewline />
               </format>
             </formats>
             <java>
-              <removeUnusedImports/>
+              <removeUnusedImports />
               <importOrder>
                 <file>${basedir}/sonatype/codestyle/sonatype-eclipse-imports.importorder</file>
               </importOrder>
@@ -760,7 +761,7 @@
         <public-snapshot.url>${organization.snapshotNexusURL}</public-snapshot.url>
 
         <!-- Note: Override javadoc.doclint if required. This must be set for JAVADOC >= 8 only! -->
-        <javadoc.doclint/>
+        <javadoc.doclint />
 
         <!-- Plugin configuration properties -->
         <skip.attach-sources>false</skip.attach-sources>
@@ -775,7 +776,7 @@
         <toolchain.executionPhase>${toolchain.executionDisablePhase}</toolchain.executionPhase>
         <!-- Note: toolchain.jdkVersion is empty by default. It is supposed to be either set by profile 'toolchain'
                    below, by -D option via MAVEN_OPTS, on mvn commandline or by settings.xml -->
-        <toolchain.jdkVersion/>
+        <toolchain.jdkVersion />
         <!-- Sonatype staging -->
         <!-- staging.autoPublish: should be set to false for testing on release version deployments. -->
         <staging.autoPublish>true</staging.autoPublish>
