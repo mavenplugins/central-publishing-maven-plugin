@@ -1106,6 +1106,7 @@
       </activation>
       <properties>
         <skip.gpg.signing>false</skip.gpg.signing>
+        <altDeploymentRepository>${public-release.serverId}::${public-release.url}</altDeploymentRepository>
         <altSnapshotDeploymentRepository>${public-snapshot.serverId}::${public-snapshot.url}</altSnapshotDeploymentRepository>
       </properties>
       <build>
