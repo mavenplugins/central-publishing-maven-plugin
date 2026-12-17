@@ -3,9 +3,9 @@
 <!-- Badges Section -->
 [![shield_license]][license_file]
 ![Maven Versions](https://img.shields.io/badge/Maven_Versions-3.9.16_--_3.10.0-blue?logo=apachemaven)
-[![CI](https://github.com/mavenplugins/central-publishing-maven-plugin/actions/workflows/build_and_deploy.yml/badge.svg)](https://github.com/mavenplugins/central-publishing-maven-plugin/actions/workflows/build_and_deploy.yml)
-[![Maven Central Snapshot](https://img.shields.io/maven-metadata/v?label=Maven%20Central%20Snapshot&metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fmavenplugins%2Fcentral-publishing-maven-plugin%2Fmaven-metadata.xml)](https://central.sonatype.com/repository/maven-snapshots/io/github/mavenplugins/central-publishing-maven-plugin/maven-metadata.xml)
-![Maven Central Version](https://img.shields.io/maven-central/v/io.github.mavenplugins/central-publishing-maven-plugin)
+[![build_and_deploy_state]][build_and_deploy_action]
+![release_version]
+[![snapshot_version]][snapshot_metadata_file]
 
 ---
 
@@ -99,3 +99,13 @@ Last but not least of all - have fun!
 [shield_license]: https://img.shields.io/github/license/sonatype-nexus-community/central-publishing-maven-plugin?logo=open%20source%20initiative&logoColor=white "license"
 
 [license_file]: https://github.com/sonatype-nexus-community/central-publishing-maven-plugin/blob/main/LICENSE
+
+[build_and_deploy_state]: https://github.com/mavenplugins/central-publishing-maven-plugin/actions/workflows/build_and_deploy.yml/badge.svg
+
+[build_and_deploy_action]: https://github.com/mavenplugins/central-publishing-maven-plugin/actions/workflows/build_and_deploy.yml
+
+[release_version]: https://img.shields.io/maven-central/v/io.github.mavenplugins/central-publishing-maven-plugin?label=Maven%20Central%20Release
+
+[snapshot_version]: https://img.shields.io/badge/dynamic/xml?label=Maven%20Central%20Snapshot&color=orange&url=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fmavenplugins%2Fcentral-publishing-maven-plugin%2Fmaven-metadata.xml&query=concat(%27v%27%2C%20string((%2Fmetadata%2Fversioning%2Fversions%2Fversion%5B%20%20%20substring(.%2C%20string-length(.)%20-%208)%20%3D%20%27-SNAPSHOT%27%20%20%20and%20contains(substring-before(.%2C%20%27-SNAPSHOT%27)%2C%20%27.%27)%20%20%20and%20string-length(translate(substring-before(.%2C%20%27-SNAPSHOT%27)%2C%20%270123456789.%27%2C%20%27%27))%20%3D%200%20%5D)%5Blast()%5D))
+
+[snapshot_metadata_file]: https://central.sonatype.com/repository/maven-snapshots/io/github/mavenplugins/central-publishing-maven-plugin/maven-metadata.xml
