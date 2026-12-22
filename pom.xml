@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 <!--
 
     Copyright (c) 2022-present Sonatype, Inc.
@@ -21,7 +20,7 @@
 
   <groupId>io.github.mavenplugins</groupId>
   <artifactId>central-publishing-maven-plugin</artifactId>
-  <version>1.4.0-SNAPSHOT</version>
+  <version>1.4.0</version>
   <packaging>maven-plugin</packaging>
 
   <name>Central Publishing Maven Plugin</name>
@@ -57,7 +56,7 @@
     <url>https://github.com/mavenplugins/central-publishing-maven-plugin</url>
     <connection>scm:git:https://github.com/mavenplugins/central-publishing-maven-plugin.git</connection>
     <developerConnection>scm:git:https://github.com/mavenplugins/central-publishing-maven-plugin.git</developerConnection>
-    <tag>HEAD</tag>
+    <tag>v1.4.0</tag>
   </scm>
 
   <issueManagement>
@@ -345,7 +344,7 @@
               which removes those lines. Clear it, so that the ITs do not depend on where they run.
             -->
             <environmentVariables>
-              <MAVEN_ARGS />
+              <MAVEN_ARGS/>
             </environmentVariables>
             <goals>
               <goal>deploy</goal>
@@ -481,12 +480,12 @@
                 <excludes>
                   <exclude>target/generated-sources/**/*.java</exclude>
                 </excludes>
-                <trimTrailingWhitespace />
-                <endWithNewline />
+                <trimTrailingWhitespace/>
+                <endWithNewline/>
               </format>
             </formats>
             <java>
-              <removeUnusedImports />
+              <removeUnusedImports/>
               <importOrder>
                 <file>${basedir}/sonatype/codestyle/sonatype-eclipse-imports.importorder</file>
               </importOrder>
@@ -761,7 +760,7 @@
         <public-snapshot.url>${organization.snapshotNexusURL}</public-snapshot.url>
 
         <!-- Note: Override javadoc.doclint if required. This must be set for JAVADOC >= 8 only! -->
-        <javadoc.doclint />
+        <javadoc.doclint/>
 
         <!-- Plugin configuration properties -->
         <skip.attach-sources>false</skip.attach-sources>
@@ -776,7 +775,7 @@
         <toolchain.executionPhase>${toolchain.executionDisablePhase}</toolchain.executionPhase>
         <!-- Note: toolchain.jdkVersion is empty by default. It is supposed to be either set by profile 'toolchain'
                    below, by -D option via MAVEN_OPTS, on mvn commandline or by settings.xml -->
-        <toolchain.jdkVersion />
+        <toolchain.jdkVersion/>
         <!-- Sonatype staging -->
         <!-- staging.autoPublish: should be set to false for testing on release version deployments. -->
         <staging.autoPublish>true</staging.autoPublish>
