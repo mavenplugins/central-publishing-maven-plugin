@@ -26,6 +26,7 @@ import org.sonatype.central.publisher.client.model.DeploymentState;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.mockserver.client.MockServerClient;
 
+import static java.lang.String.format;
 import static org.mockserver.matchers.Times.once;
 import static org.mockserver.model.HttpRequest.request;
 import static org.mockserver.model.HttpResponse.response;
@@ -33,6 +34,7 @@ import static org.mockserver.model.MediaType.APPLICATION_JSON;
 import static org.sonatype.central.publisher.client.PublisherConstants.COMPONENT_NAMESPACE_QUERY_PARAM;
 import static org.sonatype.central.publisher.client.PublisherConstants.COMPONENT_NAME_QUERY_PARAM;
 import static org.sonatype.central.publisher.client.PublisherConstants.COMPONENT_VERSION_QUERY_PARAM;
+import static org.sonatype.central.publisher.client.PublisherConstants.DELETE_ENDPOINT_URL;
 import static org.sonatype.central.publisher.client.PublisherConstants.DEPLOYMENT_ID_QUERY_PARAM;
 import static org.sonatype.central.publisher.client.PublisherConstants.HTTP_AUTHORIZATION_HEADER;
 import static org.sonatype.central.publisher.client.PublisherConstants.HTTP_USERTOKEN_AUTH_SCHEME;
@@ -50,6 +52,9 @@ public class MockserverConfiguration
 
   private static final String PUBLISH_USER_TOKEN_IT_AUTH =
       HTTP_USERTOKEN_AUTH_SCHEME + " dGVzdF9uYW1lY29kZTp0ZXN0X3Bhc3Njb2Rl";
+
+  private static final String PUBLISH_DROP_VALIDATED_IT_AUTH =
+      HTTP_USERTOKEN_AUTH_SCHEME + " dGVzdF91c2VyX2Ryb3BfdmFsaWRhdGVkOnRlc3RfcGFzc3dvcmRfZHJvcF92YWxpZGF0ZWQ=";
 
   private static final String PUBLISH_WAIT_FOR_DEPLOYED_IT_AUTH =
       HTTP_USERTOKEN_AUTH_SCHEME + " dGVzdF91c2VyX3dhaXRfZm9yX3B1Ymxpc2g6dGVzdF9wYXNzd29yZF93YWl0X2Zvcl9wdWJsaXNo";
@@ -72,6 +77,8 @@ public class MockserverConfiguration
 
   private static final String PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID = "a_deployment_id_wait_for_publish";
 
+  private static final String PUBLISH_DROP_VALIDATED_IT_DEPLOYMENT_ID = "a_deployment_id_drop_validated";
+
   private static final String PUBLISH_SINGLE_MODULE_WITHOUT_CHECKSUMS_IT_DEPLOYMENT_ID =
       "a_deployment_id_without_checksums";
 
@@ -88,9 +95,13 @@ public class MockserverConfiguration
 
   private static final String HTTP_PUT_METHOD = "PUT";
 
+  private static final String HTTP_DELETE_METHOD = "DELETE";
+
   private static final int HTTP_STATUS_OK = 200;
 
   private static final int HTTP_STATUS_CREATED = 201;
+
+  private static final int HTTP_STATUS_NO_CONTENT = 204;
 
   private final String baseUrl;
 
@@ -148,6 +159,30 @@ public class MockserverConfiguration
           .respond(
               response().withStatusCode(HTTP_STATUS_OK)
                   .withBody(objectMapper.writeValueAsString(buildDeploymentApiResponse(PUBLISHED)), APPLICATION_JSON));
+
+      // for publish-single-module-drop-validated-it
+      mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+          .withPath(UPLOAD_ENDPOINT_URL)
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_DROP_VALIDATED_IT_AUTH), once())
+          .respond(response().withStatusCode(HTTP_STATUS_CREATED).withBody(PUBLISH_DROP_VALIDATED_IT_DEPLOYMENT_ID));
+      // The first status request is the one of waiting for the deployment being validated, the second one is the
+      // re-check of the state right before the deployment is deleted.
+      for (int i = 0; i < 2; i++) {
+        mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
+            .withPath(STATUS_ENDPOINT_URL)
+            .withQueryStringParameter(DEPLOYMENT_ID_QUERY_PARAM, PUBLISH_DROP_VALIDATED_IT_DEPLOYMENT_ID)
+            .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_DROP_VALIDATED_IT_AUTH), once())
+            .respond(
+                response().withStatusCode(HTTP_STATUS_OK)
+                    .withBody(
+                        objectMapper.writeValueAsString(
+                            buildDeploymentApiResponse(VALIDATED, PUBLISH_DROP_VALIDATED_IT_DEPLOYMENT_ID)),
+                        APPLICATION_JSON));
+      }
+      mockServerClient.when(request().withMethod(HTTP_DELETE_METHOD)
+          .withPath(format(DELETE_ENDPOINT_URL, PUBLISH_DROP_VALIDATED_IT_DEPLOYMENT_ID))
+          .withHeader(HTTP_AUTHORIZATION_HEADER, PUBLISH_DROP_VALIDATED_IT_AUTH), once())
+          .respond(response().withStatusCode(HTTP_STATUS_NO_CONTENT));
 
       // for publish-single-module-without-checksums-it
       mockServerClient.when(request().withMethod(HTTP_POST_METHOD)
@@ -214,8 +249,15 @@ public class MockserverConfiguration
   }
 
   private Map<String, Object> buildDeploymentApiResponse(final DeploymentState deploymentState) {
+    return buildDeploymentApiResponse(deploymentState, PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID);
+  }
+
+  private Map<String, Object> buildDeploymentApiResponse(
+      final DeploymentState deploymentState,
+      final String deploymentId)
+  {
     Map<String, Object> deploymentApiResponse = new HashMap<>();
-    deploymentApiResponse.put("deploymentId", PUBLISH_WAIT_FOR_DEPLOYED_IT_DEPLOYMENT_ID);
+    deploymentApiResponse.put("deploymentId", deploymentId);
     deploymentApiResponse.put("deploymentName", "Deployment");
     deploymentApiResponse.put("deploymentState", deploymentState);
     deploymentApiResponse.put("purls", Collections.singletonList("pkg:maven/namespace/name@1.0"));
