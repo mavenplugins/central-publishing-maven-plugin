@@ -34,6 +34,11 @@
       <password>test_password_wait_for_publish</password>
     </server>
     <server>
+      <id>mockcentral_drop_validated</id>
+      <username>test_user_drop_validated</username>
+      <password>test_password_drop_validated</password>
+    </server>
+    <server>
       <id>mockcentral_without_checksums</id>
       <username>test_user_without_checksums</username>
       <password>test_password_without_checksums</password>

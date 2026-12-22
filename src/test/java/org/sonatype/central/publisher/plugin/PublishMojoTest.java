@@ -24,9 +24,13 @@ import java.util.List;
 import org.sonatype.central.publisher.AbstractPlexusInjectionTest;
 import org.sonatype.central.publisher.plugin.bundler.ArtifactBundler;
 import org.sonatype.central.publisher.plugin.defer.ArtifactDeferrer;
+import org.sonatype.central.publisher.plugin.deleter.DeploymentDeleter;
 import org.sonatype.central.publisher.plugin.model.ArtifactWithFile;
 import org.sonatype.central.publisher.plugin.model.DeferArtifactRequest;
+import org.sonatype.central.publisher.plugin.model.DeleteDeploymentRequest;
 import org.sonatype.central.publisher.plugin.model.StageArtifactRequest;
+import org.sonatype.central.publisher.plugin.model.WaitForDeploymentStateRequest;
+import org.sonatype.central.publisher.plugin.model.WaitUntilRequest;
 import org.sonatype.central.publisher.plugin.stager.ArtifactStager;
 import org.sonatype.central.publisher.plugin.uploader.ArtifactUploader;
 import org.sonatype.central.publisher.plugin.watcher.DeploymentPublishedWatcher;
@@ -37,6 +41,7 @@ import org.apache.maven.project.MavenProject;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -59,6 +64,9 @@ public class PublishMojoTest
 
   @Mock
   DeploymentPublishedWatcher deploymentPublishedWatcher;
+
+  @Mock
+  DeploymentDeleter deploymentDeleter;
 
   @Mock
   MavenSession mavenSession;
@@ -342,6 +350,109 @@ public class PublishMojoTest
     ArgumentCaptor<DeferArtifactRequest> captor = ArgumentCaptor.forClass(DeferArtifactRequest.class);
     verify(artifactDeferrer, times(1)).install(captor.capture());
     assertEquals(1, captor.getValue().getArtifactWithFiles().size());
+  }
+
+  @Test
+  public void testPostProcessRelease_DropValidated_DeletesTheDeploymentAfterWaitingForValidation() throws Exception {
+    File tempDir = createTempStagingDir();
+    when(artifactUploader.upload(any())).thenReturn("deployment-id");
+    injectValue(realMojo, "dropValidated", true);
+    injectValue(realMojo, "waitUntilRequest", WaitUntilRequest.VALIDATED);
+
+    realMojo.postProcessRelease(tempDir, mockOutputDirectory, "testDeployment");
+
+    // The deployment must be deleted after, not before, it has been validated
+    InOrder inOrder = inOrder(deploymentPublishedWatcher, deploymentDeleter);
+    inOrder.verify(deploymentPublishedWatcher, times(1)).waitForDeploymentState(any());
+    ArgumentCaptor<DeleteDeploymentRequest> captor = ArgumentCaptor.forClass(DeleteDeploymentRequest.class);
+    inOrder.verify(deploymentDeleter, times(1)).deleteDeployment(captor.capture());
+    assertEquals("deployment-id", captor.getValue().getDeploymentId());
+    assertEquals("testDeployment", captor.getValue().getDeploymentName());
+  }
+
+  @Test
+  public void testPostProcessRelease_DoNotDropValidated_DoesNotDeleteTheDeployment() throws Exception {
+    File tempDir = createTempStagingDir();
+    when(artifactUploader.upload(any())).thenReturn("deployment-id");
+    injectValue(realMojo, "dropValidated", false);
+    injectValue(realMojo, "waitUntilRequest", WaitUntilRequest.VALIDATED);
+
+    realMojo.postProcessRelease(tempDir, mockOutputDirectory, "testDeployment");
+
+    verify(deploymentPublishedWatcher, times(1)).waitForDeploymentState(any());
+    verify(deploymentDeleter, never()).deleteDeployment(any());
+  }
+
+  @Test
+  public void testPostProcessRelease_DropValidated_SkipUpload_DoesNotDeleteTheDeployment() throws Exception {
+    File tempDir = createTempStagingDir();
+    injectValue(realMojo, "dropValidated", true);
+    injectValue(realMojo, "waitUntilRequest", WaitUntilRequest.VALIDATED);
+    injectValue(realMojo, "skipUpload", true);
+
+    realMojo.postProcessRelease(tempDir, mockOutputDirectory, "testDeployment");
+
+    verify(artifactUploader, never()).upload(any());
+    verify(deploymentPublishedWatcher, never()).waitForDeploymentState(any());
+    verify(deploymentDeleter, never()).deleteDeployment(any());
+  }
+
+  @Test
+  public void testValidateParameters_DropValidated_EnforcesWaitingUntilValidated() throws Exception {
+    for (String waitUntil : new String[]{"uploaded", "validated", "published"}) {
+      reset(artifactUploader, deploymentPublishedWatcher, deploymentDeleter);
+      when(artifactUploader.upload(any())).thenReturn("deployment-id");
+
+      validateParameters(false, true, waitUntil);
+      realMojo.postProcessRelease(createTempStagingDir(), mockOutputDirectory, "testDeployment");
+
+      // Waiting for 'uploaded' would return before the deployment is validated, so it must be enforced to 'validated'
+      assertEquals("waitUntil=" + waitUntil, WaitUntilRequest.VALIDATED, captureWaitForDeploymentStateRequest()
+          .getWaitUntilRequest());
+      verify(deploymentDeleter, times(1)).deleteDeployment(any());
+    }
+  }
+
+  @Test
+  public void testValidateParameters_DropValidated_AutoPublish_DisablesDropValidated() throws Exception {
+    when(artifactUploader.upload(any())).thenReturn("deployment-id");
+
+    validateParameters(true, true, "published");
+    realMojo.postProcessRelease(createTempStagingDir(), mockOutputDirectory, "testDeployment");
+
+    // A deployment which is published automatically must never be dropped, and we keep waiting for it to be published
+    assertEquals(WaitUntilRequest.PUBLISHED, captureWaitForDeploymentStateRequest().getWaitUntilRequest());
+    verify(deploymentDeleter, never()).deleteDeployment(any());
+  }
+
+  @Test
+  public void testValidateParameters_DoNotDropValidated_KeepsWaitUntil() throws Exception {
+    when(artifactUploader.upload(any())).thenReturn("deployment-id");
+
+    validateParameters(true, false, "published");
+    realMojo.postProcessRelease(createTempStagingDir(), mockOutputDirectory, "testDeployment");
+
+    assertEquals(WaitUntilRequest.PUBLISHED, captureWaitForDeploymentStateRequest().getWaitUntilRequest());
+    verify(deploymentDeleter, never()).deleteDeployment(any());
+  }
+
+  private void validateParameters(
+      final boolean autoPublish,
+      final boolean dropValidated,
+      final String waitUntil) throws Exception
+  {
+    injectValue(realMojo, "checksums", "all");
+    injectValue(realMojo, "autoPublish", autoPublish);
+    injectValue(realMojo, "dropValidated", dropValidated);
+    injectValue(realMojo, "waitUntil", waitUntil);
+    realMojo.doValidateParameters();
+  }
+
+  private WaitForDeploymentStateRequest captureWaitForDeploymentStateRequest() {
+    ArgumentCaptor<WaitForDeploymentStateRequest> captor = ArgumentCaptor.forClass(
+        WaitForDeploymentStateRequest.class);
+    verify(deploymentPublishedWatcher, times(1)).waitForDeploymentState(captor.capture());
+    return captor.getValue();
   }
 
   private File createTempStagingDir() throws IOException {
