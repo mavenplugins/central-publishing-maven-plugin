@@ -743,14 +743,14 @@
         <organization.baseNexusURL>https://central.sonatype.com</organization.baseNexusURL>
         <organization.snapshotNexusURL>${organization.baseNexusURL}/repository/maven-snapshots/</organization.snapshotNexusURL>
         <organization.commonNexusRepoId>organization_nexus</organization.commonNexusRepoId>
-        <organization.snapshotNexusRepoId>${organization.commonNexusRepoId}</organization.snapshotNexusRepoId>
-        <organization.releaseNexusRepoId>${organization.commonNexusRepoId}</organization.releaseNexusRepoId>
+        <organization.snapshotNexusRepoId>${organization.commonNexusRepoId}_snapshots</organization.snapshotNexusRepoId>
+        <organization.releaseNexusRepoId>${organization.commonNexusRepoId}_releases</organization.releaseNexusRepoId>
         <organization.stagingServerId>${organization.releaseNexusRepoId}</organization.stagingServerId>
         <organization.stagingNexusURL>
           https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/</organization.stagingNexusURL>
 
         <!-- Override Sonatype parent properties for distribution -->
-        <public.serverId>${organization.commonNexusRepoId}</public.serverId>
+        <public.serverId>${organization.releaseNexusRepoId}</public.serverId>
         <public.nexusUrl>https://repository.sonatype.org</public.nexusUrl>
 
         <public-release.serverId>${organization.stagingServerId}</public-release.serverId>
